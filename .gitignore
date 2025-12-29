@@ -1,6 +1,9 @@
-# Audio files (keep source files, ignore processed)
-*_processed.wav
-*_processed.flac
+# Audio files (ignore source and processed - too large for repo)
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.m4a
 
 # Python
 __pycache__/
