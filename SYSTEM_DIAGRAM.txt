@@ -1,0 +1,210 @@
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    EQ MATCHING MCP SERVER - SYSTEM FLOW                  │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────┐         ┌──────────────┐
+│ Target Track │         │Reference    │
+│  (WAV file)  │         │Track (WAV)  │
+└──────┬───────┘         └──────┬───────┘
+       │                        │
+       │                        │
+       ▼                        ▼
+┌─────────────────────────────────────────┐
+│         LOAD & STANDARDIZE              │
+│  • Convert to 44.1kHz sample rate       │
+│  • Convert to mono                      │
+│  • Load into memory                     │
+└──────────────┬──────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────┐
+│      INITIAL SPECTRUM ANALYSIS          │
+│                                         │
+│  ┌──────────────────────────────────┐  │
+│  │ 31-Band FFT Analysis              │  │
+│  │ • Target spectrum: [31 values]   │  │
+│  │ • Reference spectrum: [31 values] │  │
+│  └──────────────────────────────────┘  │
+│                                         │
+│  Calculate initial similarity: XX%     │
+└──────────────┬──────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    ITERATIVE REFINEMENT LOOP                            │
+│                         (Up to 100 iterations)                          │
+└─────────────────────────────────────────────────────────────────────────┘
+               │
+               │
+               ▼
+       ┌───────────────┐
+       │  Iteration N  │
+       └───────┬───────┘
+               │
+               ▼
+┌─────────────────────────────────────────┐
+│     ANALYZE CURRENT STATE               │
+│  • Current processed spectrum           │
+│  • Compare to reference                 │
+│  • Calculate similarity %                │
+└──────────────┬──────────────────────────┘
+               │
+               ▼
+       ┌───────────────┐
+       │ Similarity    │
+       │ >= 90%?       │
+       └───┬───────┬───┘
+           │ YES   │ NO
+           │       │
+           │       ▼
+    ┌──────┘   ┌──────────────────────────────────────────┐
+    │          │      AI DECISION LAYER                    │
+    │          │  ┌────────────────────────────────────┐  │
+    │          │  │ Send to GPT-4:                     │  │
+    │          │  │ • Current similarity %             │  │
+    │          │  │ • Frequency gaps (31 bands)        │  │
+    │          │  │ • Current EQ settings              │  │
+    │          │  │ • Iteration progress               │  │
+    │          │  │ • Previous feedback                │  │
+    │          │  └──────────────┬─────────────────────┘  │
+    │          │                 │                        │
+    │          │                 ▼                        │
+    │          │  ┌────────────────────────────────────┐  │
+    │          │  │ AI Strategic Reasoning:             │  │
+    │          │  │ • Which bands to prioritize?        │  │
+    │          │  │ • How aggressive? (early/mid/late) │  │
+    │          │  │ • Avoid harsh frequencies?           │  │
+    │          │  │ • Musical balance considerations    │  │
+    │          │  └──────────────┬─────────────────────┘  │
+    │          │                 │                        │
+    │          │                 ▼                        │
+    │          │  ┌────────────────────────────────────┐  │
+    │          │  │ AI Returns:                         │  │
+    │          │  │ • EQ adjustments (31 bands)         │  │
+    │          │  │ • Reasoning text                    │  │
+    │          │  │ • Priority bands list              │  │
+    │          │  │ • Learning rate multiplier         │  │
+    │          │  └──────────────┬─────────────────────┘  │
+    │          └─────────────────┼────────────────────────┘
+    │                            │
+    │                            ▼
+    │          ┌──────────────────────────────────────────┐
+    │          │   APPLY ADAPTIVE LEARNING RATE           │
+    │          │  • Base rate: 70% → 10% (by iteration)   │
+    │          │  • Multiply by AI's learning rate mult    │
+    │          │  • Apply to AI's suggested adjustments  │
+    │          └──────────────┬───────────────────────────┘
+    │                         │
+    │                         ▼
+    │          ┌──────────────────────────────────────────┐
+    │          │      UPDATE EQ STATE                     │
+    │          │  • Add adjustments to current EQ         │
+    │          │  • Clamp to ±12dB per band              │
+    │          └──────────────┬───────────────────────────┘
+    │                         │
+    │                         ▼
+    │          ┌──────────────────────────────────────────┐
+    │          │    APPLY EQ TO ORIGINAL AUDIO            │
+    │          │  ┌────────────────────────────────────┐ │
+    │          │  │ • FFT-based frequency filtering     │ │
+    │          │  │ • Gaussian smoothing (sigma=0.8)    │ │
+    │          │  │ • Smooth band transitions           │ │
+    │          │  │ • Allow phase shifts for clarity    │ │
+    │          │  └────────────────────────────────────┘ │
+    │          └──────────────┬───────────────────────────┘
+    │                         │
+    │                         ▼
+    │          ┌──────────────────────────────────────────┐
+    │          │    PREVENT CLIPPING                       │
+    │          │  • Check max amplitude                    │
+    │          │  • Normalize if > 0.99                    │
+    │          └──────────────┬───────────────────────────┘
+    │                         │
+    │                         ▼
+    │          ┌──────────────────────────────────────────┐
+    │          │    GENERATE FEEDBACK TEXT                │
+    │          │  • Iteration number                      │
+    │          │  • Current similarity %                   │
+    │          │  • AI reasoning                          │
+    │          │  • Band adjustments made                 │
+    │          │  • Progress toward 90% target            │
+    │          └──────────────┬───────────────────────────┘
+    │                         │
+    │                         │
+    └─────────────────────────┘
+               │
+               │ (Loop back if similarity < 90% and iterations < 100)
+               │
+               ▼
+┌─────────────────────────────────────────┐
+│         FINAL PROCESSING                 │
+│  • Final spectrum analysis              │
+│  • Calculate final similarity          │
+│  • Save processed audio to WAV         │
+│  • Generate EQ settings JSON           │
+└──────────────┬──────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────┐
+│            OUTPUT RESULTS               │
+│                                         │
+│  ┌──────────────────────────────────┐  │
+│  │ • Processed WAV file              │  │
+│  │ • Final similarity %              │  │
+│  │ • Iterations used                 │  │
+│  │ • Complete feedback log           │  │
+│  │ • Final 31-band EQ settings      │  │
+│  └──────────────────────────────────┘  │
+└─────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         KEY COMPONENTS                                  │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  ┌──────────────────────┐    ┌──────────────────────┐                 │
+│  │  31-Band EQ Frequencies│    │  AI Decision Layer   │                 │
+│  │  20Hz → 20kHz        │    │  • Strategic choices  │                 │
+│  │  (ISO standard)      │    │  • Musical reasoning  │                 │
+│  └──────────────────────┘    │  • Adaptive strategy │                 │
+│                               └──────────────────────┘                 │
+│                                                                         │
+│  ┌──────────────────────┐    ┌──────────────────────┐                 │
+│  │  FFT Analysis        │    │  Adaptive Learning   │                 │
+│  │  • Frequency domain  │    │  • 70% → 10% taper   │                 │
+│  │  • 31-band energy    │    │  • AI multiplier     │                 │
+│  └──────────────────────┘    └──────────────────────┘                 │
+│                                                                         │
+│  ┌──────────────────────┐    ┌──────────────────────┐                 │
+│  │  Gaussian Smoothing   │    │  Phase-Aware Filter  │                 │
+│  │  • Prevents artifacts │    │  • Allows phase shift│                 │
+│  │  • Smooth transitions │    │  • Maximum clarity   │                 │
+│  └──────────────────────┘    └──────────────────────┘                 │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      EXAMPLE ITERATION FLOW                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  Iteration 1: Similarity 45.2%                                         │
+│    ┌─────────────────────────────────────────────────────────────┐     │
+│    │ AI: "Focusing on bass first - largest gaps at 63Hz, 125Hz" │     │
+│    │      "Being cautious with 4kHz to avoid harshness"          │     │
+│    └─────────────────────────────────────────────────────────────┘     │
+│    → Adjusting: 63Hz (+2.1dB), 125Hz (+1.8dB), 4kHz (-1.2dB)          │
+│    → Progress: 45.2% → Target: 90%                                     │
+│                                                                         │
+│  Iteration 2: Similarity 58.7%                                         │
+│    ┌─────────────────────────────────────────────────────────────┐     │
+│    │ AI: "Bass improving. Now focusing on mid-range balance"      │     │
+│    │      "Fine-tuning 4kHz more carefully"                        │     │
+│    └─────────────────────────────────────────────────────────────┘     │
+│    → Adjusting: 63Hz (+0.5dB), 4kHz (-0.3dB)                           │
+│    → Progress: 58.7% → Target: 90%                                     │
+│                                                                         │
+│  ...                                                                    │
+│                                                                         │
+│  Iteration 23: Similarity 91.5% - TARGET REACHED!                      │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
